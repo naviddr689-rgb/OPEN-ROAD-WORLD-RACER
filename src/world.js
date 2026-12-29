@@ -1,18 +1,162 @@
 import * as THREE from 'three';
-export function buildWorld(scene){
- const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x65775b,roughness:1}));
- ground.rotation.x=-Math.PI/2;ground.position.y=-.08;ground.receiveShadow=true;scene.add(ground);
- const road=new THREE.Mesh(new THREE.PlaneGeometry(18,850),new THREE.MeshStandardMaterial({color:0x252a2e,roughness:.95}));
- road.rotation.x=-Math.PI/2;road.position.y=.005;scene.add(road);
- const paint=new THREE.MeshBasicMaterial({color:0xe9e1c5});
- for(let z=-420;z<430;z+=12){const d=new THREE.Mesh(new THREE.PlaneGeometry(.2,5.4),paint);d.rotation.x=-Math.PI/2;d.position.set(0,.025,z);scene.add(d);}
- for(const x of [-8.5,8.5]){const e=new THREE.Mesh(new THREE.PlaneGeometry(.13,850),paint);e.rotation.x=-Math.PI/2;e.position.set(x,.02,0);scene.add(e);}
- const trunkMat=new THREE.MeshStandardMaterial({color:0x57412c}),leaves=[0x334c39,0x405c42,0x526b49].map(color=>new THREE.MeshStandardMaterial({color,roughness:1}));
- const trunkGeo=new THREE.CylinderGeometry(.18,.28,2.4,7),crownGeo=new THREE.ConeGeometry(1.45,3.7,8);let seed=8127;
- const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
- for(let i=0;i<240;i++){const side=i%2?1:-1,z=-410+rand()*820,x=side*(19+rand()*100),tree=new THREE.Group();
- const t=new THREE.Mesh(trunkGeo,trunkMat);t.position.y=1.2;tree.add(t);const c=new THREE.Mesh(crownGeo,leaves[i%3]);c.position.y=3.6;tree.add(c);
- tree.position.set(x,0,z);tree.rotation.y=rand()*Math.PI;tree.scale.setScalar(.7+rand()*.9);tree.traverse(o=>{if(o.isMesh)o.castShadow=true;});scene.add(tree);}
- const mountainMat=new THREE.MeshStandardMaterial({color:0x78877e,roughness:1});
- for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.ConeGeometry(32+rand()*25,55+rand()*45,5),mountainMat);m.position.set((i%2?1:-1)*(170+rand()*170),20,-390+i*32);m.rotation.y=rand()*2;scene.add(m);}
+
+export function buildWorld(scene) {
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(900, 1100),
+    new THREE.MeshStandardMaterial({ color: 0x65775b, roughness: 1 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.08;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const road = new THREE.Mesh(
+    new THREE.PlaneGeometry(20, 1050),
+    new THREE.MeshStandardMaterial({ color: 0x252a2e, roughness: 0.94 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.y = 0.005;
+  scene.add(road);
+
+  const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x77766d, roughness: 1 });
+  for (const x of [-11.2, 11.2]) {
+    const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1050), shoulderMat);
+    shoulder.rotation.x = -Math.PI / 2;
+    shoulder.position.set(x, 0.002, 0);
+    scene.add(shoulder);
+  }
+
+  const paint = new THREE.MeshStandardMaterial({ color: 0xe9e1c5, roughness: 0.8 });
+  for (let z = -520; z < 530; z += 12) {
+    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 5.4), paint);
+    dash.rotation.x = -Math.PI / 2;
+    dash.position.set(0, 0.025, z);
+    scene.add(dash);
+  }
+  for (const x of [-9.8, 9.8]) {
+    const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 1050), paint);
+    edge.rotation.x = -Math.PI / 2;
+    edge.position.set(x, 0.025, 0);
+    scene.add(edge);
+  }
+
+  let seed = 8127;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  // A small roadside town with varied building silhouettes.
+  const buildingMats = [0x9b9587, 0x777f82, 0xb5aa96, 0x666d72, 0x9b7966]
+    .map(color => new THREE.MeshStandardMaterial({ color, roughness: 0.88 }));
+  const windowMat = new THREE.MeshStandardMaterial({
+    color: 0x9ec5d0, emissive: 0x304956, emissiveIntensity: 0.22,
+    metalness: 0.25, roughness: 0.3
+  });
+  const windowGeo = new THREE.PlaneGeometry(0.72, 0.95);
+
+  for (let side of [-1, 1]) {
+    for (let i = 0; i < 22; i++) {
+      const z = -480 + i * 44 + (rand() - 0.5) * 13;
+      const width = 8 + rand() * 8;
+      const height = 9 + rand() * 29;
+      const depth = 11 + rand() * 8;
+      const x = side * (27 + rand() * 31);
+      const building = new THREE.Group();
+      const shell = new THREE.Mesh(
+        new THREE.BoxGeometry(width, height, depth),
+        buildingMats[Math.floor(rand() * buildingMats.length)]
+      );
+      shell.position.y = height / 2;
+      shell.castShadow = true;
+      shell.receiveShadow = true;
+      building.add(shell);
+
+      // Window panels are batched into one mesh per building.
+      const windows = new THREE.InstancedMesh(windowGeo, windowMat, 1);
+      const matrix = new THREE.Matrix4();
+      const positions = [];
+      const floors = Math.max(2, Math.floor(height / 3.6));
+      const columns = Math.max(2, Math.floor(width / 2.3));
+      for (let floor = 0; floor < floors; floor++) {
+        for (let col = 0; col < columns; col++) {
+          const wx = -width / 2 + (col + 0.65) * width / (columns + 0.3);
+          const wy = 2.1 + floor * (height - 3) / floors;
+          positions.push([wx, wy, depth / 2 + 0.012]);
+        }
+      }
+      const panels = new THREE.InstancedMesh(windowGeo, windowMat, positions.length);
+      positions.forEach(([wx, wy, wz], index) => {
+        matrix.makeTranslation(wx, wy, wz);
+        panels.setMatrixAt(index, matrix);
+      });
+      panels.instanceMatrix.needsUpdate = true;
+      building.add(panels);
+
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(width + 0.35, 0.45, depth + 0.35),
+        buildingMats[3]
+      );
+      roof.position.y = height + 0.22;
+      building.add(roof);
+      building.position.set(x, 0, z);
+      scene.add(building);
+    }
+  }
+
+  // Streetlights along the outer edges of the road.
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0x343a3d, metalness: 0.7, roughness: 0.4 });
+  const bulbMat = new THREE.MeshStandardMaterial({
+    color: 0xffe6ad, emissive: 0xffbd66, emissiveIntensity: 0.7
+  });
+  for (let z = -490; z < 510; z += 48) {
+    for (const side of [-1, 1]) {
+      const lamp = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 7.5, 8), poleMat);
+      pole.position.y = 3.75;
+      lamp.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.11, 0.11), poleMat);
+      arm.position.set(-side * 0.75, 7.25, 0);
+      lamp.add(arm);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.42), bulbMat);
+      bulb.position.set(-side * 1.45, 7.12, 0);
+      lamp.add(bulb);
+      lamp.position.set(side * 13.2, 0, z);
+      scene.add(lamp);
+    }
+  }
+
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x57412c });
+  const leaves = [0x334c39, 0x405c42, 0x526b49]
+    .map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
+  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.4, 7);
+  const crownGeo = new THREE.ConeGeometry(1.45, 3.7, 8);
+  for (let i = 0; i < 190; i++) {
+    const side = i % 2 ? 1 : -1;
+    const z = -500 + rand() * 1000;
+    const x = side * (82 + rand() * 105);
+    const tree = new THREE.Group();
+    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+    trunk.position.y = 1.2;
+    tree.add(trunk);
+    const crown = new THREE.Mesh(crownGeo, leaves[i % 3]);
+    crown.position.y = 3.6;
+    tree.add(crown);
+    tree.position.set(x, 0, z);
+    tree.rotation.y = rand() * Math.PI;
+    tree.scale.setScalar(0.7 + rand() * 0.9);
+    tree.traverse(object => { if (object.isMesh) object.castShadow = true; });
+    scene.add(tree);
+  }
+
+  const mountainMat = new THREE.MeshStandardMaterial({ color: 0x78877e, roughness: 1 });
+  for (let i = 0; i < 26; i++) {
+    const mountain = new THREE.Mesh(
+      new THREE.ConeGeometry(32 + rand() * 25, 55 + rand() * 45, 5),
+      mountainMat
+    );
+    mountain.position.set((i % 2 ? 1 : -1) * (190 + rand() * 170), 20, -480 + i * 38);
+    mountain.rotation.y = rand() * 2;
+    scene.add(mountain);
+  }
 }
