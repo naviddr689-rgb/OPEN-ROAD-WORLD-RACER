@@ -1,9 +1,14 @@
 import * as THREE from 'three';
+import { createSurfaceTextures } from './textures.js';
 
 export function buildWorld(scene) {
+  const textures = createSurfaceTextures();
+  textures.asphalt.repeat.set(4, 1800);
+  textures.grass.repeat.set(180, 3600);
+  textures.gravel.repeat.set(2, 1800);
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(900, 18000),
-    new THREE.MeshStandardMaterial({ color: 0x65775b, roughness: 1 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff, map: textures.grass, roughness: 1 })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.08;
@@ -12,13 +17,13 @@ export function buildWorld(scene) {
 
   const road = new THREE.Mesh(
     new THREE.PlaneGeometry(20, 18000),
-    new THREE.MeshStandardMaterial({ color: 0x252a2e, roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ color: 0xffffff, map: textures.asphalt, roughness: 0.96, bumpMap: textures.asphalt, bumpScale: 0.035 })
   );
   road.rotation.x = -Math.PI / 2;
   road.position.y = 0.005;
   scene.add(road);
 
-  const shoulderMat = new THREE.MeshStandardMaterial({ color: 0x77766d, roughness: 1 });
+  const shoulderMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: textures.gravel, roughness: 1 });
   for (const x of [-11.2, 11.2]) {
     const shoulder = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 18000), shoulderMat);
     shoulder.rotation.x = -Math.PI / 2;
