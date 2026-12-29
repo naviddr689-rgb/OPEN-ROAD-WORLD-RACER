@@ -11,6 +11,13 @@ export class Vehicle {
     this.nitro = 100;
     this.nitroActive = false;
     this.damage = 0;
+    this.selectedCar = 0;
+    this.carPresets = [
+      { name: 'COUPE RS', color: 0xb51f2b, maxSpeed: 52, acceleration: 18, steering: 0.9 },
+      { name: 'TRACK GT', color: 0x1767a5, maxSpeed: 61, acceleration: 20, steering: 0.82 },
+      { name: 'STREET XR', color: 0xd4a52c, maxSpeed: 48, acceleration: 23, steering: 1.02 }
+    ];
+    this.applyPreset(0);
 
     this.paint = new THREE.MeshStandardMaterial({ color: 0xb51f2b, metalness: 0.68, roughness: 0.27 });
     const glass = new THREE.MeshStandardMaterial({ color: 0x172b3a, metalness: 0.35, roughness: 0.2 });
@@ -55,8 +62,9 @@ export class Vehicle {
     if (this.nitroActive) this.nitro = Math.max(0, this.nitro - 34 * dt);
     else this.nitro = Math.min(100, this.nitro + 10 * dt);
 
-    const maxSpeed = this.nitroActive ? 68 : 52;
-    const acceleration = this.nitroActive ? 31 : 18;
+    const preset = this.carPresets[this.selectedCar];
+    const maxSpeed = this.nitroActive ? preset.maxSpeed * 1.3 : preset.maxSpeed;
+    const acceleration = this.nitroActive ? preset.acceleration * 1.7 : preset.acceleration;
     if (gas) this.speed += acceleration * dt;
     if (brake) this.speed -= (this.speed > 1 ? 30 : 10) * dt;
     if (!gas && !brake) this.speed *= Math.pow(0.992, dt * 60);
@@ -65,7 +73,7 @@ export class Vehicle {
     const steeringInput = (left ? 1 : 0) - (right ? 1 : 0);
     const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 12, 0, 1);
     this.steer = THREE.MathUtils.damp(this.steer, steeringInput, 8, dt);
-    const steeringGrip = THREE.MathUtils.lerp(0.9, 0.48, speedFactor);
+    const steeringGrip = THREE.MathUtils.lerp(preset.steering, preset.steering * 0.53, speedFactor);
     this.root.rotation.y += this.steer * speedFactor * steeringGrip * dt * 0.9 * Math.sign(this.speed || 1);
 
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(this.root.quaternion);
@@ -80,14 +88,22 @@ export class Vehicle {
     for (const lamp of this.brakeLamps) lamp.material.color.setHex(brake ? 0xff2018 : 0x5b0808);
   }
 
+  applyPreset(index) {
+    this.selectedCar = THREE.MathUtils.clamp(index, 0, this.carPresets.length - 1);
+    const preset = this.carPresets[this.selectedCar];
+    this.paint.color.setHex(preset.color);
+    this.damage = 0;
+  }
+
   repair() {
     this.damage = 0;
-    this.paint.color.setHex(0xb51f2b);
+    this.paint.color.setHex(this.carPresets[this.selectedCar].color);
   }
 
   hit(strength = 1) {
     this.damage = Math.min(100, this.damage + strength * 12);
     this.speed *= -0.18;
-    this.paint.color.setHex(this.damage > 65 ? 0x6f2528 : this.damage > 30 ? 0x92232a : 0xb51f2b);
+    const base = this.carPresets[this.selectedCar].color;
+    this.paint.color.setHex(this.damage > 65 ? 0x484848 : this.damage > 30 ? 0x777777 : base);
   }
 }
