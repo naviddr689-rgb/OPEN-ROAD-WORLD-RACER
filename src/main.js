@@ -43,6 +43,8 @@ const alert = document.querySelector('#event-message');
 const timeLabel = document.querySelector('#world-time');
 const nitroFill = document.querySelector('#nitro-fill');
 const nitroValue = document.querySelector('#nitro-value');
+const damageFill = document.querySelector('#damage-fill');
+const damageValue = document.querySelector('#damage-value');
 let alertTimer = 0;
 
 function frame() {
@@ -51,6 +53,7 @@ function frame() {
   const sky = dayCycle.update(dt);
   car.update(dt, input);
   const collision = traffic.update(dt);
+  if (input.down('KeyR') && Math.abs(car.speed) < 1) car.repair();
   if (collision) {
     car.hit(1);
     alert.textContent = 'COLLISION · VEHICLE DAMAGED';
@@ -66,6 +69,8 @@ function frame() {
   gear.textContent = car.speed > 0.5 ? 'D' : car.speed < -0.5 ? 'R' : 'N';
   timeLabel.textContent = sky.daylight > 0.55 ? 'DAY' : sky.daylight > 0.18 ? 'DUSK' : 'NIGHT';
   nitroFill.style.width = car.nitro + '%';
+  damageFill.style.width = car.damage + '%';
+  damageValue.textContent = Math.round(car.damage) + '%';
   nitroValue.textContent = Math.round(car.nitro) + '%';
   nitroFill.classList.toggle('active', car.nitroActive);
   renderer.render(scene, camera);
