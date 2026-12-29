@@ -1,6 +1,6 @@
 # OPEN ROAD: WORLD RACER
 
-A browser-based 3D driving game foundation built with Three.js and Vite.
+A browser-based 3D driving game prototype built with Three.js and Vite.
 
 ## Run locally
 ```bash
@@ -15,14 +15,19 @@ npm run preview
 ```
 
 ## Controls
-- Keyboard: WASD or arrow keys
-- Touch: on-screen steering, brake and gas controls
+- Keyboard: WASD or arrow keys to drive, Space + throttle for nitro.
+- Keyboard: 1 / 2 / 3 to switch vehicle presets; R to repair while stopped.
+- Touch: steering, brake, throttle, nitro, vehicle selection and repair buttons.
 
-## Current milestone
-- Three.js rendering setup, lighting, fog and shadows
-- Procedural road, roadside forest and distant mountains
-- Controllable vehicle prototype with acceleration, braking and steering
-- Smooth third-person chase camera
-- Responsive speed and gear HUD with mobile touch controls
+## Implemented systems
+- Three.js 3D scene, fog, lighting, shadows and adaptive pixel ratio on mobile.
+- Long procedural road, lane markings, roadside buildings, forest, streetlights and distant mountains.
+- Three vehicle performance and paint presets.
+- Acceleration, braking, steering, wheel rotation, nitro, damage and repair.
+- Traffic vehicles with basic proximity collision detection.
+- Dynamic day/night lighting and sky cycle.
+- Third-person chase camera and live speed, gear, nitro, damage and vehicle HUD.
+- GitHub Actions production build and GitHub Pages deployment workflows.
 
-This is an early playable foundation, not the finished open-world game. Planned systems include richer vehicle models, collision-aware handling, expanded roads and terrain, traffic, missions, audio, garage and save data.
+## Current status
+This is an evolving playable prototype, not yet a finished commercial-scale open-world racing game. The build and Pages deployment are checked through GitHub Actions; real-device performance and gameplay still require testing on target phones.
