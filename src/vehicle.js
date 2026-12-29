@@ -78,7 +78,7 @@ export class Vehicle {
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(this.root.quaternion);
     this.root.position.addScaledVector(forward, this.speed * dt);
     this.root.position.x = THREE.MathUtils.clamp(this.root.position.x, -8.1, 8.1);
-    this.root.position.z = THREE.MathUtils.clamp(this.root.position.z, -510, 510);
+    this.root.position.z = THREE.MathUtils.clamp(this.root.position.z, -8800, 8800);
 
     for (const item of this.wheels) {
       item.wheel.rotation.x += this.speed * dt / 0.39;
