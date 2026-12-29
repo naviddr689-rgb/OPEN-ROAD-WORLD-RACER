@@ -54,10 +54,10 @@ function frame() {
   const sky = dayCycle.update(dt);
   car.update(dt, input);
   const collision = traffic.update(dt);
-  if (input.down('KeyR') && Math.abs(car.speed) < 1) car.repair();
-  if (input.down('Digit1')) car.applyPreset(0);
-  if (input.down('Digit2')) car.applyPreset(1);
-  if (input.down('Digit3')) car.applyPreset(2);
+  if (input.justPressed('KeyR') && Math.abs(car.speed) < 1) car.repair();
+  if (input.justPressed('Digit1')) car.applyPreset(0);
+  if (input.justPressed('Digit2')) car.applyPreset(1);
+  if (input.justPressed('Digit3')) car.applyPreset(2);
   if (collision) {
     car.hit(1);
     alert.textContent = 'COLLISION · VEHICLE DAMAGED';
@@ -79,6 +79,7 @@ function frame() {
   nitroValue.textContent = Math.round(car.nitro) + '%';
   nitroFill.classList.toggle('active', car.nitroActive);
   renderer.render(scene, camera);
+  input.endFrame();
 }
 frame();
 setTimeout(() => document.querySelector('#loading')?.classList.add('off'), 900);
