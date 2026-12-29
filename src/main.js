@@ -53,6 +53,8 @@ function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.04);
   const sky = dayCycle.update(dt);
+  const headlightLevel = THREE.MathUtils.smoothstep(0.42 - sky.daylight, 0.02, 0.34);
+  for (const light of car.headlights) light.intensity = headlightLevel * 34;
   car.update(dt, input);
   const collision = traffic.update(dt);
   if (input.justPressed('KeyR') && Math.abs(car.speed) < 1) car.repair();
