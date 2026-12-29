@@ -4,6 +4,7 @@ import { Vehicle } from './vehicle.js';
 import { ChaseCamera } from './camera.js';
 import { Input } from './input.js';
 import { Traffic } from './traffic.js';
+import { DayCycle } from './environment.js';
 import './style.css';
 
 const scene = new THREE.Scene();
@@ -20,7 +21,8 @@ renderer.toneMappingExposure = 1.05;
 document.body.prepend(renderer.domElement);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1600);
-scene.add(new THREE.HemisphereLight(0xdcecff, 0x59604d, 1.8));
+const ambient = new THREE.HemisphereLight(0xdcecff, 0x59604d, 1.8);
+scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xffe4c2, 2.7);
 sun.position.set(-110, 160, 80);
 sun.castShadow = true;
@@ -29,6 +31,7 @@ Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -15
 scene.add(sun);
 
 buildWorld(scene);
+const dayCycle = new DayCycle(scene, sun, ambient, 240);
 const input = new Input();
 const car = new Vehicle(scene);
 const traffic = new Traffic(scene, car, 12);
@@ -37,20 +40,28 @@ const clock = new THREE.Clock();
 const speed = document.querySelector('#speed');
 const gear = document.querySelector('#gear');
 const alert = document.querySelector('#event-message');
+const timeLabel = document.querySelector('#world-time');
+let alertTimer = 0;
 
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(clock.getDelta(), 0.04);
+  const sky = dayCycle.update(dt);
   car.update(dt, input);
   const collision = traffic.update(dt);
   if (collision) {
     alert.textContent = 'COLLISION · SLOW DOWN';
     alert.classList.add('visible');
-    window.setTimeout(() => alert.classList.remove('visible'), 1100);
+    alertTimer = 1.1;
+  }
+  if (alertTimer > 0) {
+    alertTimer -= dt;
+    if (alertTimer <= 0) alert.classList.remove('visible');
   }
   chase.update(dt);
   speed.textContent = String(Math.round(Math.abs(car.speed) * 3.6)).padStart(3, '0');
   gear.textContent = car.speed > 0.5 ? 'D' : car.speed < -0.5 ? 'R' : 'N';
+  timeLabel.textContent = sky.daylight > 0.55 ? 'DAY' : sky.daylight > 0.18 ? 'DUSK' : 'NIGHT';
   renderer.render(scene, camera);
 }
 frame();
