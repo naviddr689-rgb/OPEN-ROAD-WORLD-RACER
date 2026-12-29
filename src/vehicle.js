@@ -81,7 +81,8 @@ export class Vehicle {
     const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 12, 0, 1);
     this.steer = THREE.MathUtils.damp(this.steer, steeringInput, 8, dt);
     const steeringGrip = THREE.MathUtils.lerp(preset.steering, preset.steering * 0.53, speedFactor);
-    this.root.rotation.y += this.steer * speedFactor * steeringGrip * dt * 0.9 * Math.sign(this.speed || 1);
+    // Positive input means left; with the car facing +Z, left is negative yaw.
+    this.root.rotation.y -= this.steer * speedFactor * steeringGrip * dt * 0.9 * Math.sign(this.speed || 1);
 
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(this.root.quaternion);
     this.root.position.addScaledVector(forward, this.speed * dt);
@@ -90,7 +91,7 @@ export class Vehicle {
 
     for (const item of this.wheels) {
       item.wheel.rotation.x += this.speed * dt / 0.39;
-      if (item.front) item.pivot.rotation.y = -this.steer * 0.42;
+      if (item.front) item.pivot.rotation.y = this.steer * 0.42;
     }
     for (const lamp of this.brakeLamps) lamp.material.color.setHex(brake ? 0xff2018 : 0x5b0808);
   }
