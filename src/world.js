@@ -114,7 +114,7 @@ export function buildWorld(scene) {
   const bulbMat = new THREE.MeshStandardMaterial({
     color: 0xffe6ad, emissive: 0xffbd66, emissiveIntensity: 0.7
   });
-  const lampCount = 2 * 375;
+  const lampCount = Math.ceil(17800 / 48) * 2;
   const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.14, 7.5, 8), poleMat, lampCount);
   const arms = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.11, 0.11), poleMat, lampCount);
   const bulbs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.18, 0.42), bulbMat, lampCount);
@@ -150,6 +150,7 @@ export function buildWorld(scene) {
   const treeScale = new THREE.Vector3();
   const treeRotation = new THREE.Quaternion();
   const treeMatrix = new THREE.Matrix4();
+  const crownCounts = [0, 0, 0];
   for (let i = 0; i < treeCount; i++) {
     const side = i % 2 ? 1 : -1;
     const z = -8800 + rand() * 17600;
@@ -163,10 +164,14 @@ export function buildWorld(scene) {
     trunks.setMatrixAt(i, treeMatrix);
     treePosition.set(x, 3.6 * scale, z);
     treeMatrix.compose(treePosition, treeRotation, treeScale);
-    crowns[i % 3].setMatrixAt(i, treeMatrix);
+    const crownIndex = i % 3;
+    crowns[crownIndex].setMatrixAt(crownCounts[crownIndex]++, treeMatrix);
   }
   trunks.instanceMatrix.needsUpdate = true;
-  crowns.forEach(mesh => { mesh.instanceMatrix.needsUpdate = true; });
+  crowns.forEach((mesh, index) => {
+    mesh.count = crownCounts[index];
+    mesh.instanceMatrix.needsUpdate = true;
+  });
   scene.add(trunks, ...crowns);
 
   const mountainMat = new THREE.MeshStandardMaterial({ color: 0x78877e, roughness: 1 });
