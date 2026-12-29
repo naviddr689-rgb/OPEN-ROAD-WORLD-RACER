@@ -109,50 +109,65 @@ export function buildWorld(scene) {
     }
   }
 
-  // Streetlights along the outer edges of the road.
+  // Instance roadside lights to keep draw calls low on mobile GPUs.
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x343a3d, metalness: 0.7, roughness: 0.4 });
   const bulbMat = new THREE.MeshStandardMaterial({
     color: 0xffe6ad, emissive: 0xffbd66, emissiveIntensity: 0.7
   });
+  const lampCount = 2 * 375;
+  const poles = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.14, 7.5, 8), poleMat, lampCount);
+  const arms = new THREE.InstancedMesh(new THREE.BoxGeometry(1.7, 0.11, 0.11), poleMat, lampCount);
+  const bulbs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.55, 0.18, 0.42), bulbMat, lampCount);
+  const instanceMatrix = new THREE.Matrix4();
+  let lampIndex = 0;
   for (let z = -8900; z < 8900; z += 48) {
     for (const side of [-1, 1]) {
-      const lamp = new THREE.Group();
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 7.5, 8), poleMat);
-      pole.position.y = 3.75;
-      lamp.add(pole);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.11, 0.11), poleMat);
-      arm.position.set(-side * 0.75, 7.25, 0);
-      lamp.add(arm);
-      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.18, 0.42), bulbMat);
-      bulb.position.set(-side * 1.45, 7.12, 0);
-      lamp.add(bulb);
-      lamp.position.set(side * 13.2, 0, z);
-      scene.add(lamp);
+      const x = side * 13.2;
+      instanceMatrix.makeTranslation(x, 3.75, z);
+      poles.setMatrixAt(lampIndex, instanceMatrix);
+      instanceMatrix.makeTranslation(x - side * 0.75, 7.25, z);
+      arms.setMatrixAt(lampIndex, instanceMatrix);
+      instanceMatrix.makeTranslation(x - side * 1.45, 7.12, z);
+      bulbs.setMatrixAt(lampIndex, instanceMatrix);
+      lampIndex++;
     }
   }
+  poles.instanceMatrix.needsUpdate = true;
+  arms.instanceMatrix.needsUpdate = true;
+  bulbs.instanceMatrix.needsUpdate = true;
+  scene.add(poles, arms, bulbs);
 
+  // Batch hundreds of roadside trees into two instanced meshes.
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0x57412c });
   const leaves = [0x334c39, 0x405c42, 0x526b49]
     .map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.4, 7);
   const crownGeo = new THREE.ConeGeometry(1.45, 3.7, 8);
-  for (let i = 0; i < 320; i++) {
+  const treeCount = 320;
+  const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, treeCount);
+  const crowns = leaves.map(material => new THREE.InstancedMesh(crownGeo, material, treeCount));
+  const treePosition = new THREE.Vector3();
+  const treeScale = new THREE.Vector3();
+  const treeRotation = new THREE.Quaternion();
+  const treeMatrix = new THREE.Matrix4();
+  for (let i = 0; i < treeCount; i++) {
     const side = i % 2 ? 1 : -1;
     const z = -8800 + rand() * 17600;
     const x = side * (82 + rand() * 105);
-    const tree = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeo, trunkMat);
-    trunk.position.y = 1.2;
-    tree.add(trunk);
-    const crown = new THREE.Mesh(crownGeo, leaves[i % 3]);
-    crown.position.y = 3.6;
-    tree.add(crown);
-    tree.position.set(x, 0, z);
-    tree.rotation.y = rand() * Math.PI;
-    tree.scale.setScalar(0.7 + rand() * 0.9);
-    tree.traverse(object => { if (object.isMesh) object.castShadow = true; });
-    scene.add(tree);
+    const scale = 0.7 + rand() * 0.9;
+    const yaw = rand() * Math.PI;
+    treeRotation.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+    treeScale.setScalar(scale);
+    treePosition.set(x, 1.2 * scale, z);
+    treeMatrix.compose(treePosition, treeRotation, treeScale);
+    trunks.setMatrixAt(i, treeMatrix);
+    treePosition.set(x, 3.6 * scale, z);
+    treeMatrix.compose(treePosition, treeRotation, treeScale);
+    crowns[i % 3].setMatrixAt(i, treeMatrix);
   }
+  trunks.instanceMatrix.needsUpdate = true;
+  crowns.forEach(mesh => { mesh.instanceMatrix.needsUpdate = true; });
+  scene.add(trunks, ...crowns);
 
   const mountainMat = new THREE.MeshStandardMaterial({ color: 0x78877e, roughness: 1 });
   for (let i = 0; i < 26; i++) {
