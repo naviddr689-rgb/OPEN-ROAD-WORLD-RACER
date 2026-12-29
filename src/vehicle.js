@@ -1,17 +1,88 @@
 import * as THREE from 'three';
-export class Vehicle{
- constructor(scene){this.root=new THREE.Group();this.root.position.set(0,0,10);scene.add(this.root);this.speed=0;this.steer=0;this.wheels=[];
- const paint=new THREE.MeshStandardMaterial({color:0xb51f2b,metalness:.68,roughness:.27}),glass=new THREE.MeshStandardMaterial({color:0x172b3a,metalness:.35,roughness:.2}),tire=new THREE.MeshStandardMaterial({color:0x101317,roughness:.9});
- const body=new THREE.Mesh(new THREE.BoxGeometry(2.05,.62,4.35),paint);body.position.y=.78;body.castShadow=true;this.root.add(body);
- const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.66,.72,1.95),glass);cabin.position.set(0,1.38,-.2);cabin.castShadow=true;this.root.add(cabin);
- const hood=new THREE.Mesh(new THREE.BoxGeometry(1.9,.15,1.05),paint);hood.position.set(0,1.02,1.42);this.root.add(hood);
- for(const x of [-1,1])for(const z of [-1.42,1.42]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.25,24),tire);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);w.castShadow=true;this.root.add(w);this.wheels.push(w);}
- const lampMat=new THREE.MeshBasicMaterial({color:0xffe8bd});for(const x of [-.68,.68]){const l=new THREE.Mesh(new THREE.BoxGeometry(.34,.14,.05),lampMat);l.position.set(x,.88,2.19);this.root.add(l);}}
- update(dt,input){const gas=input.down('ArrowUp','KeyW'),brake=input.down('ArrowDown','KeyS'),left=input.down('ArrowLeft','KeyA'),right=input.down('ArrowRight','KeyD');
- if(gas)this.speed+=18*dt;if(brake)this.speed-=(this.speed>1?28:9)*dt;if(!gas&&!brake)this.speed*=Math.pow(.986,dt*60);
- this.speed=THREE.MathUtils.clamp(this.speed,-9,55);this.steer=THREE.MathUtils.damp(this.steer,(left?1:0)-(right?1:0),7,dt);
- this.root.rotation.y+=this.steer*THREE.MathUtils.clamp(Math.abs(this.speed)/10,0,1.2)*dt*.72*Math.sign(this.speed||1);
- const forward=new THREE.Vector3(0,0,1).applyQuaternion(this.root.quaternion);this.root.position.addScaledVector(forward,this.speed*dt);
- this.root.position.x=THREE.MathUtils.clamp(this.root.position.x,-380,380);this.root.position.z=THREE.MathUtils.clamp(this.root.position.z,-410,410);
- for(const w of this.wheels)w.rotation.x+=this.speed*dt/.39;}
+
+export class Vehicle {
+  constructor(scene) {
+    this.root = new THREE.Group();
+    this.root.position.set(0, 0, 10);
+    scene.add(this.root);
+    this.speed = 0;
+    this.steer = 0;
+    this.wheels = [];
+    this.nitro = 100;
+    this.nitroActive = false;
+    this.damage = 0;
+
+    this.paint = new THREE.MeshStandardMaterial({ color: 0xb51f2b, metalness: 0.68, roughness: 0.27 });
+    const glass = new THREE.MeshStandardMaterial({ color: 0x172b3a, metalness: 0.35, roughness: 0.2 });
+    const tire = new THREE.MeshStandardMaterial({ color: 0x101317, roughness: 0.9 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.35), this.paint);
+    body.position.y = 0.78; body.castShadow = true; body.receiveShadow = true; this.root.add(body);
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.72, 1.95), glass);
+    cabin.position.set(0, 1.38, -0.2); cabin.castShadow = true; this.root.add(cabin);
+    const hood = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.15, 1.05), this.paint);
+    hood.position.set(0, 1.02, 1.42); this.root.add(hood);
+
+    for (const x of [-1, 1]) for (const z of [-1.42, 1.42]) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x, 0.43, z);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.25, 24), tire);
+      wheel.rotation.z = Math.PI / 2;
+      wheel.castShadow = true;
+      pivot.add(wheel);
+      this.root.add(pivot);
+      this.wheels.push({ pivot, wheel, front: z > 0 });
+    }
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xffe8bd });
+    for (const x of [-0.68, 0.68]) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.05), lampMat);
+      lamp.position.set(x, 0.88, 2.19); this.root.add(lamp);
+    }
+    this.brakeLamps = [];
+    const brakeMat = new THREE.MeshBasicMaterial({ color: 0x5b0808 });
+    for (const x of [-0.68, 0.68]) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.14, 0.05), brakeMat);
+      lamp.position.set(x, 0.88, -2.19); this.root.add(lamp); this.brakeLamps.push(lamp);
+    }
+  }
+
+  update(dt, input) {
+    const gas = input.down('ArrowUp', 'KeyW');
+    const brake = input.down('ArrowDown', 'KeyS');
+    const left = input.down('ArrowLeft', 'KeyA');
+    const right = input.down('ArrowRight', 'KeyD');
+    const boost = input.down('Space');
+    this.nitroActive = boost && gas && this.nitro > 0.5;
+    if (this.nitroActive) this.nitro = Math.max(0, this.nitro - 34 * dt);
+    else this.nitro = Math.min(100, this.nitro + 10 * dt);
+
+    const maxSpeed = this.nitroActive ? 68 : 52;
+    const acceleration = this.nitroActive ? 31 : 18;
+    if (gas) this.speed += acceleration * dt;
+    if (brake) this.speed -= (this.speed > 1 ? 30 : 10) * dt;
+    if (!gas && !brake) this.speed *= Math.pow(0.992, dt * 60);
+    this.speed = THREE.MathUtils.clamp(this.speed, -9, maxSpeed);
+
+    const steeringInput = (left ? 1 : 0) - (right ? 1 : 0);
+    const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 12, 0, 1);
+    this.steer = THREE.MathUtils.damp(this.steer, steeringInput, 8, dt);
+    const steeringGrip = THREE.MathUtils.lerp(0.9, 0.48, speedFactor);
+    this.root.rotation.y += this.steer * speedFactor * steeringGrip * dt * 0.9 * Math.sign(this.speed || 1);
+
+    const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(this.root.quaternion);
+    this.root.position.addScaledVector(forward, this.speed * dt);
+    this.root.position.x = THREE.MathUtils.clamp(this.root.position.x, -8.1, 8.1);
+    this.root.position.z = THREE.MathUtils.clamp(this.root.position.z, -510, 510);
+
+    for (const item of this.wheels) {
+      item.wheel.rotation.x += this.speed * dt / 0.39;
+      if (item.front) item.pivot.rotation.y = -this.steer * 0.42;
+    }
+    for (const lamp of this.brakeLamps) lamp.material.color.setHex(brake ? 0xff2018 : 0x5b0808);
+  }
+
+  hit(strength = 1) {
+    this.damage = Math.min(100, this.damage + strength * 12);
+    this.speed *= -0.18;
+    this.paint.color.setHex(this.damage > 65 ? 0x6f2528 : this.damage > 30 ? 0x92232a : 0xb51f2b);
+  }
 }
