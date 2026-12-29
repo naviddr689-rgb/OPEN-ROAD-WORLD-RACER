@@ -80,6 +80,11 @@ export class Vehicle {
     for (const lamp of this.brakeLamps) lamp.material.color.setHex(brake ? 0xff2018 : 0x5b0808);
   }
 
+  repair() {
+    this.damage = 0;
+    this.paint.color.setHex(0xb51f2b);
+  }
+
   hit(strength = 1) {
     this.damage = Math.min(100, this.damage + strength * 12);
     this.speed *= -0.18;
