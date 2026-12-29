@@ -73,7 +73,6 @@ export function buildWorld(scene) {
       building.add(shell);
 
       // Window panels are batched into one mesh per building.
-      const windows = new THREE.InstancedMesh(windowGeo, windowMat, 1);
       const matrix = new THREE.Matrix4();
       const positions = [];
       const floors = Math.max(2, Math.floor(height / 3.6));
