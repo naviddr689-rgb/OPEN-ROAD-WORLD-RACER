@@ -39,9 +39,17 @@ export class Vehicle {
       this.wheels.push({ pivot, wheel, front: z > 0 });
     }
     const lampMat = new THREE.MeshBasicMaterial({ color: 0xffe8bd });
+    this.headlights = [];
     for (const x of [-0.68, 0.68]) {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.05), lampMat);
       lamp.position.set(x, 0.88, 2.19); this.root.add(lamp);
+      const beam = new THREE.SpotLight(0xffe8c7, 0, 62, 0.43, 0.58, 1.4);
+      beam.position.set(x, 0.82, 2.12);
+      const target = new THREE.Object3D();
+      target.position.set(x * 1.8, -0.12, 27);
+      this.root.add(beam, target);
+      beam.target = target;
+      this.headlights.push(beam);
     }
     this.brakeLamps = [];
     const brakeMat = new THREE.MeshBasicMaterial({ color: 0x5b0808 });
