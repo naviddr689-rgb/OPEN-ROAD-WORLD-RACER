@@ -21,6 +21,7 @@ export class Input {
         event.preventDefault();
         if (!this.keys.has(key)) this.pressed.add(key);
         this.keys.add(key);
+        try { button.setPointerCapture(event.pointerId); } catch {}
         button.classList.add('pressed');
       };
       const up = event => {
