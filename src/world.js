@@ -27,12 +27,18 @@ export function buildWorld(scene) {
   }
 
   const paint = new THREE.MeshStandardMaterial({ color: 0xe9e1c5, roughness: 0.8 });
-  for (let z = -9000; z < 9000; z += 12) {
-    const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 5.4), paint);
-    dash.rotation.x = -Math.PI / 2;
-    dash.position.set(0, 0.025, z);
-    scene.add(dash);
+  // Batch all center-line dashes into one draw call for mobile GPUs.
+  const dashGeometry = new THREE.PlaneGeometry(0.2, 5.4);
+  const dashCount = 1500;
+  const dashes = new THREE.InstancedMesh(dashGeometry, paint, dashCount);
+  const dashMatrix = new THREE.Matrix4();
+  for (let i = 0; i < dashCount; i++) {
+    dashMatrix.makeRotationX(-Math.PI / 2);
+    dashMatrix.setPosition(0, 0.025, -9000 + i * 12);
+    dashes.setMatrixAt(i, dashMatrix);
   }
+  dashes.instanceMatrix.needsUpdate = true;
+  scene.add(dashes);
   for (const x of [-9.8, 9.8]) {
     const edge = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 18000), paint);
     edge.rotation.x = -Math.PI / 2;
