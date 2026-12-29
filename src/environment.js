@@ -6,7 +6,8 @@ export class DayCycle {
     this.sun = sun;
     this.ambient = ambient;
     this.duration = durationSeconds;
-    // Start in daylight so the first launch is clearly visible; the full cycle continues normally.\n    this.elapsed = durationSeconds * 0.25;
+    // Start in daylight so the first launch is clearly visible; the full cycle continues normally.
+    this.elapsed = durationSeconds * 0.25;
     this.skyDay = new THREE.Color(0x9eafba);
     this.skyNight = new THREE.Color(0x26384b);
     this.fogDay = new THREE.Color(0x9eafba);
