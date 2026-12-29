@@ -79,7 +79,7 @@ export class Vehicle {
     if (!gas && !brake) this.speed *= Math.pow(0.992, dt * 60);
     this.speed = THREE.MathUtils.clamp(this.speed, -9, maxSpeed);
 
-    const steeringInput = (left ? 1 : 0) - (right ? 1 : 0);
+    const steeringInput = (right ? 1 : 0) - (left ? 1 : 0);
     const speedFactor = THREE.MathUtils.clamp(Math.abs(this.speed) / 12, 0, 1);
     this.steer = THREE.MathUtils.damp(this.steer, steeringInput, 8, dt);
     const steeringGrip = THREE.MathUtils.lerp(preset.steering, preset.steering * 0.53, speedFactor);
