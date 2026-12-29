@@ -18,11 +18,11 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.16;
 document.body.prepend(renderer.domElement);
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 1600);
-const ambient = new THREE.HemisphereLight(0xdcecff, 0x59604d, 1.8);
+const ambient = new THREE.HemisphereLight(0xe6f1ff, 0x75816a, 2.0);
 scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xffe4c2, 2.7);
 sun.position.set(-110, 160, 80);
