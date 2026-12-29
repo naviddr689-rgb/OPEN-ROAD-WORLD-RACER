@@ -62,8 +62,8 @@ export function buildWorld(scene) {
   const windowGeo = new THREE.PlaneGeometry(0.72, 0.95);
 
   for (let side of [-1, 1]) {
-    for (let i = 0; i < 22; i++) {
-      const z = -8500 + i * 810 + (rand() - 0.5) * 90;
+    for (let i = 0; i < 34; i++) {
+      const z = -8500 + i * 520 + (rand() - 0.5) * 90;
       const width = 8 + rand() * 8;
       const height = 9 + rand() * 29;
       const depth = 11 + rand() * 8;
@@ -136,7 +136,7 @@ export function buildWorld(scene) {
     .map(color => new THREE.MeshStandardMaterial({ color, roughness: 1 }));
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 2.4, 7);
   const crownGeo = new THREE.ConeGeometry(1.45, 3.7, 8);
-  for (let i = 0; i < 190; i++) {
+  for (let i = 0; i < 320; i++) {
     const side = i % 2 ? 1 : -1;
     const z = -8800 + rand() * 17600;
     const x = side * (82 + rand() * 105);
