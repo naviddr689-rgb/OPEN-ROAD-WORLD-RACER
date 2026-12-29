@@ -17,9 +17,8 @@ export class Vehicle {
       { name: 'TRACK GT', color: 0x1767a5, maxSpeed: 61, acceleration: 20, steering: 0.82 },
       { name: 'STREET XR', color: 0xd4a52c, maxSpeed: 48, acceleration: 23, steering: 1.02 }
     ];
-    this.applyPreset(0);
-
     this.paint = new THREE.MeshStandardMaterial({ color: 0xb51f2b, metalness: 0.68, roughness: 0.27 });
+    this.applyPreset(0);
     const glass = new THREE.MeshStandardMaterial({ color: 0x172b3a, metalness: 0.35, roughness: 0.2 });
     const tire = new THREE.MeshStandardMaterial({ color: 0x101317, roughness: 0.9 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.62, 4.35), this.paint);
