@@ -44,7 +44,6 @@ export class Traffic {
       if (this.cooldown === 0 &&
           Math.abs(item.mesh.position.z - player.position.z) < 3.6 &&
           Math.abs(item.mesh.position.x - player.position.x) < 2.0) {
-        this.player.speed *= -0.18;
         this.cooldown = 1.15;
         return true;
       }
