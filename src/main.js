@@ -11,7 +11,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9eafba);
 scene.fog = new THREE.FogExp2(0x9eafba, 0.00155);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+const mobileDevice = matchMedia('(max-width: 700px)').matches || /Android|iPhone|iPad/i.test(navigator.userAgent);\nrenderer.setPixelRatio(Math.min(devicePixelRatio, mobileDevice ? 1.25 : 1.7));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -26,7 +26,7 @@ scene.add(ambient);
 const sun = new THREE.DirectionalLight(0xffe4c2, 2.7);
 sun.position.set(-110, 160, 80);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(mobileDevice ? 1024 : 2048, mobileDevice ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 1, far: 420 });
 scene.add(sun);
 
