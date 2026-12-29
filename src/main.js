@@ -45,6 +45,7 @@ const nitroFill = document.querySelector('#nitro-fill');
 const nitroValue = document.querySelector('#nitro-value');
 const damageFill = document.querySelector('#damage-fill');
 const damageValue = document.querySelector('#damage-value');
+const carName = document.querySelector('#car-name');
 let alertTimer = 0;
 
 function frame() {
@@ -54,6 +55,9 @@ function frame() {
   car.update(dt, input);
   const collision = traffic.update(dt);
   if (input.down('KeyR') && Math.abs(car.speed) < 1) car.repair();
+  if (input.down('Digit1')) car.applyPreset(0);
+  if (input.down('Digit2')) car.applyPreset(1);
+  if (input.down('Digit3')) car.applyPreset(2);
   if (collision) {
     car.hit(1);
     alert.textContent = 'COLLISION · VEHICLE DAMAGED';
@@ -71,6 +75,7 @@ function frame() {
   nitroFill.style.width = car.nitro + '%';
   damageFill.style.width = car.damage + '%';
   damageValue.textContent = Math.round(car.damage) + '%';
+  carName.textContent = car.carPresets[car.selectedCar].name;
   nitroValue.textContent = Math.round(car.nitro) + '%';
   nitroFill.classList.toggle('active', car.nitroActive);
   renderer.render(scene, camera);
