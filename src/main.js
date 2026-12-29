@@ -41,6 +41,8 @@ const speed = document.querySelector('#speed');
 const gear = document.querySelector('#gear');
 const alert = document.querySelector('#event-message');
 const timeLabel = document.querySelector('#world-time');
+const nitroFill = document.querySelector('#nitro-fill');
+const nitroValue = document.querySelector('#nitro-value');
 let alertTimer = 0;
 
 function frame() {
@@ -50,7 +52,8 @@ function frame() {
   car.update(dt, input);
   const collision = traffic.update(dt);
   if (collision) {
-    alert.textContent = 'COLLISION · SLOW DOWN';
+    car.hit(1);
+    alert.textContent = 'COLLISION · VEHICLE DAMAGED';
     alert.classList.add('visible');
     alertTimer = 1.1;
   }
@@ -62,6 +65,9 @@ function frame() {
   speed.textContent = String(Math.round(Math.abs(car.speed) * 3.6)).padStart(3, '0');
   gear.textContent = car.speed > 0.5 ? 'D' : car.speed < -0.5 ? 'R' : 'N';
   timeLabel.textContent = sky.daylight > 0.55 ? 'DAY' : sky.daylight > 0.18 ? 'DUSK' : 'NIGHT';
+  nitroFill.style.width = car.nitro + '%';
+  nitroValue.textContent = Math.round(car.nitro) + '%';
+  nitroFill.classList.toggle('active', car.nitroActive);
   renderer.render(scene, camera);
 }
 frame();
